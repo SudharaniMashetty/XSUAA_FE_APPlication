@@ -1,0 +1,35 @@
+_schema-version: "3.1"
+ID: demo-react-frontend
+version: 1.0.0
+description: React frontend for OData XSUAA backend service
+
+parameters:
+  enable-parallel-deployments: true
+
+modules:
+  # ---------- AppRouter (serves React app + proxies API) ----------
+  - name: demo-react-approuter
+    type: approuter.nodejs
+    path: approuter
+    parameters:
+      buildpack: nodejs_buildpack
+      memory: 256M
+      disk-quota: 512M
+    properties:
+      destinations: >
+        [
+          {
+            "name": "odata-backend-api",
+            "url": "https://tarento-ab-tarentobtp-assets-odata-xsuaa-backend.cfapps.eu10-004.hana.ondemand.com",
+            "forwardAuthToken": true
+          }
+        ]
+    requires:
+      - name: odata-xsuaa-auth
+
+resources:
+  # ---------- Reuse the same XSUAA service instance ----------
+  - name: odata-xsuaa-auth
+    type: org.cloudfoundry.existing-service
+    parameters:
+      service-name: odata-xsuaa-auth
