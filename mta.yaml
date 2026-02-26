@@ -46,8 +46,8 @@ resources:
       service-name: standalone-backend-xsuaa
 
   # Destination Service (MANDATORY for AppRouter)
-  # - name: destination-service
-  #   type: org.cloudfoundry.managed-service
-  #   parameters:
-  #     service: destination
-  #     service-plan: lite
+  - name: destination-service
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: destination
+      service-plan: lite
