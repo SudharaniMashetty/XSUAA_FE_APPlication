@@ -2,12 +2,12 @@
   "authenticationMethod": "route",
   "sessionTimeout": 30,
   "routes": [
-    {
+      {
       "source": "^/odata/(.*)$",
       "target": "/odata/$1",
-      "destination": "odata-backend-api",
+      "destination": "standalone-backend-api",
       "authenticationType": "xsuaa",
-      "csrfProtection": false
+       "csrfProtection": false
     },
     {
       "source": "^(.*)$",

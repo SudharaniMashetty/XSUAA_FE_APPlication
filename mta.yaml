@@ -1,4 +1,4 @@
-_schema-version: "3.1"
+_schema-version: "3.3"
 ID: demo-react-frontend
 version: 1.0.0
 description: React frontend for OData XSUAA backend service
@@ -7,29 +7,47 @@ parameters:
   enable-parallel-deployments: true
 
 modules:
-  # ---------- AppRouter (serves React app + proxies API) ----------
-  - name: demo-react-approuter
+
+  # =============================
+  # AppRouter Module (Frontend)
+  # =============================
+  - name: standalone-react-approuter
     type: approuter.nodejs
     path: approuter
     parameters:
       buildpack: nodejs_buildpack
       memory: 256M
       disk-quota: 512M
+
     properties:
-      destinations: >
+      destinations: |
         [
           {
-            "name": "odata-backend-api",
-            "url": "https://tarento-ab-tarentobtp-assets-odata-xsuaa-backend.cfapps.eu10-004.hana.ondemand.com",
+            "name": "standalone-backend-api",
+            "url": "https://standaloneapi.cfapps.eu10-004.hana.ondemand.com",
             "forwardAuthToken": true
           }
         ]
-    requires:
-      - name: odata-xsuaa-auth
 
+    requires:
+      - name: standalone-backend-xsuaa
+      - name: destination-service
+
+
+# =============================
+# Shared Resources
+# =============================
 resources:
-  # ---------- Reuse the same XSUAA service instance ----------
-  - name: odata-xsuaa-auth
+
+  # Shared XSUAA instance (Backend Security Domain)
+  - name: standalone-backend-xsuaa
     type: org.cloudfoundry.existing-service
     parameters:
-      service-name: odata-xsuaa-auth
+      service-name: standalone-backend-xsuaa
+
+  # Destination Service (MANDATORY for AppRouter)
+  - name: destination-service
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: destination
+      service-plan: lite
